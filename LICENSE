@@ -1,0 +1,77 @@
+JAMAL SOURCE-AVAILABLE LICENSE
+Version 1.0 - Draft
+
+Copyright (c) 2026 Sachin Dev / VoidPanther0.
+All rights reserved except for the limited permissions expressly granted below.
+
+IMPORTANT: This is a custom source-available license draft. It is not an OSI-approved open-source license and has not been reviewed by a lawyer. The copyright holder should obtain legal review before relying on it for a public commercial release.
+
+1. DEFINITIONS
+
+"Software" means the source code, object code, documentation, configuration examples, and other materials published in this repository under the name Jamal Trading Bot.
+
+"Copyright Holder" means the person or entity identified in the copyright notice above or in a later written ownership notice.
+
+"You" means the individual or organization accessing or using the Software.
+
+2. LIMITED PERMISSION
+
+Subject to this license, the Copyright Holder grants You a limited, non-exclusive, non-transferable, revocable permission to:
+
+a. View and download the Software for personal evaluation.
+b. Run an unmodified copy for personal, non-commercial testing and research.
+c. Modify a private copy for personal, non-commercial testing and research.
+
+This permission does not transfer ownership of the Software or any intellectual-property rights.
+
+3. RESTRICTIONS
+
+Unless the Copyright Holder gives prior written permission, You may not:
+
+a. Sell, sublicense, rent, lease, or commercially exploit the Software.
+b. Redistribute, republish, mirror, or provide copies of the Software or modified versions to third parties.
+c. Offer the Software as a hosted service, managed service, or paid signal/trading product.
+d. Remove or alter copyright, attribution, or license notices.
+e. Claim that You are the original author or copyright holder.
+f. Use the Copyright Holder's name, branding, or logos to imply endorsement.
+g. Circumvent technical restrictions or access controls included in an official distribution.
+
+4. CONTRIBUTIONS
+
+Do not submit contributions unless You have the right to do so. By submitting a contribution, You confirm that You have the right to license it under terms compatible with this license. The Copyright Holder may choose whether to include, modify, or reject any contribution. No contribution grants You ownership of the overall project.
+
+5. THIRD-PARTY MATERIAL
+
+Third-party libraries, APIs, models, data, and services are governed by their own licenses and terms. This license does not grant rights to third-party materials. You are responsible for complying with those terms.
+
+6. TRADING AND FINANCIAL RISK
+
+The Software is provided for software development, research, and testing. It is not financial, investment, legal, or tax advice, and it is not a recommendation to buy or sell any financial instrument.
+
+Automated trading can cause rapid losses, including the loss of all capital allocated to an account. You are solely responsible for reviewing, testing, configuring, and monitoring the Software, and for complying with broker terms and applicable laws. No profit, return, accuracy, or win rate is guaranteed.
+
+7. DISCLAIMER OF WARRANTY
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, WHETHER EXPRESS, IMPLIED, OR STATUTORY, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.
+
+8. LIMITATION OF LIABILITY
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE COPYRIGHT HOLDER SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR FOR ANY LOSS OF PROFITS, REVENUE, DATA, CAPITAL, OR BUSINESS, ARISING OUT OF OR RELATED TO THE SOFTWARE OR THIS LICENSE.
+
+Nothing in this license excludes liability that cannot lawfully be excluded or limited.
+
+9. TERMINATION
+
+The permissions granted under this license terminate automatically if You materially breach its terms. Upon termination, You must stop using and delete copies of the Software in Your possession, except where retention is required by law.
+
+10. PERMISSIONS AND CONTACT
+
+For commercial use, redistribution, hosted deployment, or other permissions not granted above, obtain written permission from the Copyright Holder before proceeding. Contact the repository owner through the contact method published in the official GitHub profile or repository.
+
+11. GOVERNING LAW
+
+Any governing-law and dispute-resolution terms should be completed by the Copyright Holder with qualified legal advice before the Software is distributed for production use.
+
+---
+
+This draft is intentionally restrictive: public visibility does not mean unrestricted permission to copy, redistribute, or sell the Software. If the project is intended to be genuinely open source, replace this document with a recognized open-source license and accept the rights that license grants.
