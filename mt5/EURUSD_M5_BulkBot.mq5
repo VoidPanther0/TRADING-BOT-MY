@@ -4,7 +4,7 @@
 //| Each position has an individual cash loss/profit exit.           |
 //+------------------------------------------------------------------+
 #property strict
-#property version   "1.00"
+#property version   "1.10"
 #property description "EURUSD M5 bulk-entry EA. Demo account only."
 
 #include <Trade/Trade.mqh>
@@ -12,7 +12,7 @@
 CTrade trade;
 
 // Trading controls
-input bool   InpEnableTrading       = false;     // Must be enabled manually in MT5
+input bool   InpEnableTrading       = true;      // Auto-entry enabled, demo account restriction remains mandatory
 input double InpLots                = 0.01;
 input int    InpMaxSimultaneous     = 6;
 input double InpLossPerTradeUSD     = 0.10;
@@ -21,12 +21,12 @@ input ulong  InpMagic               = 9122609;
 input int    InpMaxSpreadPoints     = 25;
 input int    InpDeviationPoints     = 10;
 
-// Strategy: M5 EMA trend with RSI confirmation
-input int    InpFastEMA             = 20;
-input int    InpSlowEMA             = 50;
+// Fast entry strategy: M1 EMA trend with RSI confirmation; EA stays attached to EURUSD M5
+input int    InpFastEMA             = 5;
+input int    InpSlowEMA             = 13;
 input int    InpRSIPeriod           = 14;
-input double InpBuyRSIMin           = 55.0;
-input double InpSellRSIMax          = 45.0;
+input double InpBuyRSIMin           = 52.0;
+input double InpSellRSIMax          = 48.0;
 
 int fastEmaHandle = INVALID_HANDLE;
 int slowEmaHandle = INVALID_HANDLE;
@@ -42,7 +42,7 @@ bool IsCorrectEnvironment()
    }
    if(_Period != PERIOD_M5)
    {
-      Print("Attach this EA to an M5 chart only.");
+      Print("Attach this EA to an EURUSD M5 chart only. Signals are evaluated on M1.");
       return false;
    }
    if(!InpEnableTrading)
@@ -153,13 +153,13 @@ bool ReadSignal(bool &buySignal, bool &sellSignal, datetime &barTime)
    ArraySetAsSeries(slow, true);
    ArraySetAsSeries(rsi, true);
 
-   if(CopyRates(_Symbol, PERIOD_M5, 0, 3, rates) != 3 ||
+   if(CopyRates(_Symbol, PERIOD_M1, 0, 3, rates) != 3 ||
       CopyBuffer(fastEmaHandle, 0, 0, 3, fast) != 3 ||
       CopyBuffer(slowEmaHandle, 0, 0, 3, slow) != 3 ||
       CopyBuffer(rsiHandle, 0, 0, 3, rsi) != 3)
       return false;
 
-   // Use the last fully closed candle (index 1).
+   // Use the last fully closed M1 candle (index 1) for faster signals.
    barTime = rates[1].time;
    buySignal  = (fast[1] > slow[1] && rsi[1] >= InpBuyRSIMin);
    sellSignal = (fast[1] < slow[1] && rsi[1] <= InpSellRSIMax);
@@ -220,7 +220,7 @@ int OnInit()
 {
    if(_Symbol != "EURUSD" || _Period != PERIOD_M5)
    {
-      Print("Attach EURUSD_M5_BulkBot to an EURUSD M5 chart.");
+      Print("Attach EURUSD_M5_BulkBot to an EURUSD M5 chart. Fast signals use M1 data.");
       return INIT_FAILED;
    }
 
@@ -234,9 +234,9 @@ int OnInit()
       return INIT_PARAMETERS_INCORRECT;
    }
 
-   fastEmaHandle = iMA(_Symbol, PERIOD_M5, InpFastEMA, 0, MODE_EMA, PRICE_CLOSE);
-   slowEmaHandle = iMA(_Symbol, PERIOD_M5, InpSlowEMA, 0, MODE_EMA, PRICE_CLOSE);
-   rsiHandle = iRSI(_Symbol, PERIOD_M5, InpRSIPeriod, PRICE_CLOSE);
+   fastEmaHandle = iMA(_Symbol, PERIOD_M1, InpFastEMA, 0, MODE_EMA, PRICE_CLOSE);
+   slowEmaHandle = iMA(_Symbol, PERIOD_M1, InpSlowEMA, 0, MODE_EMA, PRICE_CLOSE);
+   rsiHandle = iRSI(_Symbol, PERIOD_M1, InpRSIPeriod, PRICE_CLOSE);
 
    if(fastEmaHandle == INVALID_HANDLE || slowEmaHandle == INVALID_HANDLE ||
       rsiHandle == INVALID_HANDLE)
@@ -248,7 +248,7 @@ int OnInit()
    trade.SetExpertMagicNumber(InpMagic);
    trade.SetDeviationInPoints(InpDeviationPoints);
    trade.SetTypeFillingBySymbol(_Symbol);
-   Print("EURUSD M5 BulkBot initialized. Trading disabled by default; demo account only.");
+   Print("EURUSD M5 BulkBot initialized. Fast M1 signal auto-entry enabled; demo account only.");
    return INIT_SUCCEEDED;
 }
 
