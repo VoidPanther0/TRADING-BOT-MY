@@ -23,7 +23,7 @@
 
 Keep the input `InpEnableDemoOrders=false`. This allows the EA to display signals and status without sending orders. Enable the Strategy Tester, select the EA, symbol and timeframe, and test before any forward test.
 
-The EA reads the chart symbol and chart timeframe. Attach separate instances to separate charts if you want to monitor EURUSD, XAUUSD, US30 or XAGUSD. Confirm the exact symbol spelling in your broker's Market Watch.
+The EA supports **M1, M5 and M15 only** and rejects all other chart periods. It reads the chart symbol and chart timeframe. Attach separate instances to separate charts if you want to monitor EURUSD, XAUUSD, US30 or XAGUSD. Confirm the exact symbol spelling in your broker's Market Watch.
 
 ## Demo order execution
 

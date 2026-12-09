@@ -30,12 +30,32 @@ class JamalEngine:
         if p.exists():
             try:
                 state = json.loads(p.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):
-                self.log.warning("Risk state unreadable; resetting baseline to current equity.")
-        if state.get("date") != today or state.get("account") != key:
-            state = {"date": today, "account": key, "start_equity": float(account.equity)}
-            p.write_text(json.dumps(state, indent=2), encoding="utf-8")
-        return float(state["start_equity"])
+            except (OSError, json.JSONDecodeError) as exc:
+                # Never silently reset a damaged same-day risk baseline.
+                raise RuntimeError(
+                    f"Daily risk state is unreadable ({p}). Stop the bot and inspect this file before continuing."
+                ) from exc
+            if not isinstance(state, dict):
+                raise RuntimeError(f"Daily risk state has an invalid format: {p}")
+
+        if state.get("date") == today and state.get("account") == key:
+            try:
+                baseline = float(state["start_equity"])
+            except (KeyError, TypeError, ValueError) as exc:
+                raise RuntimeError(f"Daily risk baseline is invalid in {p}.") from exc
+            if baseline <= 0:
+                raise RuntimeError(f"Daily risk baseline is non-positive in {p}.")
+            return baseline
+
+        baseline = float(account.equity)
+        if baseline <= 0:
+            raise RuntimeError("Cannot establish daily risk baseline from invalid account equity.")
+        state = {"date": today, "account": key, "start_equity": baseline}
+        p.parent.mkdir(parents=True, exist_ok=True)
+        temp_path = p.with_suffix(p.suffix + ".tmp")
+        temp_path.write_text(json.dumps(state, indent=2), encoding="utf-8")
+        temp_path.replace(p)
+        return baseline
 
     def scan(self, symbol, account, start_equity):
         cfg, s, r, t = self.cfg, self.cfg["strategy"], self.cfg["risk"], self.cfg["trading"]
@@ -62,9 +82,16 @@ class JamalEngine:
         if spread > float(r["max_spread_points"]):
             self.log.warning("%s: spread %.1f exceeds limit", symbol, spread)
             return
-        sl_dist, tp_dist = signal["stop_distance"], signal["target_distance"]
-        sl = entry-sl_dist if buy else entry+sl_dist
-        tp = entry+tp_dist if buy else entry-tp_dist
+        point = float(info.point)
+        if point <= 0:
+            self.log.warning("%s has invalid point size; skip", symbol)
+            return
+        min_stop_distance = max(0, int(getattr(info, "trade_stops_level", 0))) * point
+        sl_dist = max(float(signal["stop_distance"]), min_stop_distance + point)
+        tp_dist = sl_dist * float(s["reward_risk_ratio"])
+        digits = int(info.digits)
+        sl = round(entry-sl_dist if buy else entry+sl_dist, digits)
+        tp = round(entry+tp_dist if buy else entry-tp_dist, digits)
         self.log.info("%s %s entry %.5f RSI %.1f SL %.5f TP %.5f",
                       symbol, signal["direction"], entry, signal["rsi"], sl, tp)
         if self.dry_run:
@@ -86,7 +113,8 @@ class JamalEngine:
             self.log.warning("%s already has a Jamal position.", symbol)
             return
         volume = calculate_volume(float(account.balance), float(r["risk_per_trade_percent"]),
-            entry, sl, float(info.trade_tick_size), float(info.trade_tick_value),
+            entry, sl, float(info.trade_tick_size),
+            float(getattr(info, "trade_tick_value_loss", 0.0) or getattr(info, "trade_tick_value", 0.0)),
             float(info.volume_min), float(info.volume_max), float(info.volume_step),
             float(r["max_volume_lots"]))
         if volume <= 0:
@@ -98,10 +126,10 @@ class JamalEngine:
 
     def run(self, once=False):
         account = self.adapter.connect()
-        baseline = self.daily_start(account)
-        self.log.info("Connected DEMO account %s on %s; balance %.2f equity %.2f",
-                      account.login, account.server, account.balance, account.equity)
         try:
+            baseline = self.daily_start(account)
+            self.log.info("Connected DEMO account %s on %s; balance %.2f equity %.2f",
+                          account.login, account.server, account.balance, account.equity)
             while True:
                 current = self.adapter.mt5.account_info()
                 if current is not None and not daily_loss_exceeded(

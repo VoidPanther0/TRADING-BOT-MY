@@ -25,6 +25,7 @@
 
 - Native `mt5/JamalEA.mq5` Expert Advisor.
 - EMA fast/slow crossover with RSI confirmation.
+- Supports **M1, M5 and M15 only**. The EA rejects other chart periods.
 - ATR-based stop loss and risk/reward take profit.
 - Risk-based lot sizing using broker symbol calculations.
 - Maximum spread and maximum open-position checks.
@@ -38,6 +39,7 @@
 - Demo-account verification. Non-demo accounts are rejected.
 - Dry-run by default; demo orders require both CLI and config opt-in.
 - EMA(20/50) crossover + RSI(14) filter + ATR(14) stop/target example.
+- Python timeframe validation permits M1, M5 and M15 only.
 - Risk-based lot estimate using broker tick specifications.
 - Spread, max-position and daily equity-loss guards.
 - Configurable symbols: EURUSD, XAUUSD, US30, XAGUSD.
@@ -103,7 +105,7 @@ Example parameters shared by both implementations:
 - Slow EMA: 50
 - RSI: 14
 - ATR: 14
-- Timeframe: the chart timeframe where the EA is attached (EA); configured timeframe (Python)
+- Timeframe: M1, M5 or M15 only. The EA uses its attached chart timeframe; Python uses strategy.timeframe.
 - Stop distance: 2 × ATR, adjusted if broker stop-level minimum requires more distance
 - Take profit: 1.5 × stop distance
 - Risk per trade: 0.25% of equity
@@ -111,7 +113,7 @@ Example parameters shared by both implementations:
 - Maximum Jamal positions: 2
 - Maximum spread: 50 points
 
-These are example settings, not optimized or proven profitable. Broker symbols, contract sizes, tick values, stop levels, volume steps and execution policies differ. Attach the EA separately to each instrument/timeframe you want it to monitor. Check broker-specific symbol names such as suffixes.
+These are example settings, not optimized or proven profitable. Broker symbols, contract sizes, tick values, stop levels, volume steps and execution policies differ. Attach the EA separately to each instrument/timeframe you want it to monitor. Unsupported chart periods are rejected. Check broker-specific symbol names such as suffixes.
 
 ## Demo execution safety
 

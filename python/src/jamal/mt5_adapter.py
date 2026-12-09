@@ -33,9 +33,14 @@ class MT5Adapter:
 
     def rates(self, symbol, timeframe_name, count):
         import pandas as pd
-        tf = getattr(self.mt5, "TIMEFRAME_" + timeframe_name.upper(), None)
+        timeframe_name = str(timeframe_name).upper()
+        if timeframe_name not in {"M1", "M5", "M15"}:
+            raise ValueError(
+                f"Unsupported timeframe '{timeframe_name}'. Allowed values: M1, M5, M15."
+            )
+        tf = getattr(self.mt5, "TIMEFRAME_" + timeframe_name, None)
         if tf is None:
-            raise ValueError(f"Unsupported timeframe: {timeframe_name}")
+            raise ValueError(f"MT5 does not expose timeframe: {timeframe_name}")
         raw = self.mt5.copy_rates_from_pos(symbol, tf, 0, count)
         if raw is None or len(raw) < count//2:
             raise RuntimeError(f"Insufficient rates for {symbol}: {self.mt5.last_error()}")
@@ -45,7 +50,18 @@ class MT5Adapter:
 
     def positions(self):
         result = self.mt5.positions_get()
-        return list(result) if result is not None else []
+        if result is None:
+            raise RuntimeError(f"Could not read MT5 positions: {self.mt5.last_error()}")
+        return list(result)
+
+    def _filling_mode(self, info):
+        # SYMBOL_FILLING_* are bit flags; ORDER_FILLING_* are request enum values.
+        flags = int(getattr(info, "filling_mode", 0))
+        if flags & int(getattr(self.mt5, "SYMBOL_FILLING_IOC", 2)):
+            return self.mt5.ORDER_FILLING_IOC
+        if flags & int(getattr(self.mt5, "SYMBOL_FILLING_FOK", 1)):
+            return self.mt5.ORDER_FILLING_FOK
+        return self.mt5.ORDER_FILLING_RETURN
 
     def send_market_order(self, symbol, side, volume, sl, tp, magic, deviation):
         info = self.ensure_symbol(symbol)
@@ -62,7 +78,7 @@ class MT5Adapter:
             "tp": round(float(tp), info.digits), "deviation": int(deviation),
             "magic": int(magic), "comment": "Jamal v1.0 demo",
             "type_time": self.mt5.ORDER_TIME_GTC,
-            "type_filling": self.mt5.ORDER_FILLING_IOC,
+            "type_filling": self._filling_mode(info),
         }
         result = self.mt5.order_send(request)
         if result is None:

@@ -20,6 +20,7 @@
 ### Native MT5 Expert Advisor
 
 - Native MT5 EA attached to a chart.
+- Supported timeframes restricted to M1, M5 and M15.
 - EMA crossover with RSI confirmation.
 - ATR-based stop loss and take profit.
 - Risk-based volume calculation.
@@ -32,6 +33,7 @@
 ### Python baseline
 
 - Windows + locally installed MT5 terminal connection.
+- Supported timeframes restricted to M1, M5 and M15.
 - Demo-account verification; non-demo accounts are rejected.
 - Dry-run by default; demo orders require both CLI and config opt-in.
 - EMA(20/50) crossover + RSI(14) filter + ATR(14) stop/target example.
