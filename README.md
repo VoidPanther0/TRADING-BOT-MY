@@ -3,7 +3,7 @@
 **Jamal v1 is a demo-first automated trading project for MetaTrader 5.** It ships two implementations that share the same example strategy and risk rules:
 
 - **Native MT5 Expert Advisor** (`mt5/JamalEA.mq5`, MQL5) that runs inside the MT5 terminal. Python is not required for the EA.
-- **Python 3.11 application baseline** (`src/jamal`) for Windows with a locally installed MT5 terminal, including YAML config, logging and unit tests.
+- **Python 3.11 application baseline** (`python/src/jamal`) for Windows with a locally installed MT5 terminal, including YAML config, logging and unit tests.
 
 > **Risk warning:** Automated trading can lose money quickly. Jamal is experimental software for testing. It does not promise profits, a win rate, or capital protection. Use a demo account only.
 
@@ -61,11 +61,14 @@ No external Python runtime, API key, cloud service or AI provider is required fo
 6. Return to MT5, refresh Navigator → Expert Advisors, and attach JamalEA to a chart.
 7. Keep `InpEnableDemoOrders=false` for signal-only testing first.
 
-See [MT5 installation and usage](docs/MT5_INSTALLATION.md) for the full setup and input explanations.
+See [MT5 installation and usage](mt5/docs/MT5_INSTALLATION.md) for the full setup and input explanations.
 
 ## Install: Python baseline
 
+The Python project lives in `python/`; run these commands from that folder.
+
 ```powershell
+cd python
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
@@ -123,6 +126,7 @@ Keep execution disabled until you have inspected the chart signals and tested on
 ## Tests
 
 ```powershell
+cd python
 $env:PYTHONPATH="src"
 python -m unittest discover -s tests -v
 ```
@@ -149,17 +153,19 @@ python -m unittest discover -s tests -v
 
 ```text
 TRADING-BOT-MY/
-├── mt5/
-│   └── JamalEA.mq5
-├── src/
-│   └── jamal/              # Python baseline
-├── tests/
-├── config/
-├── docs/
+├── mt5/                    # MetaTrader 5 Expert Advisor
+│   ├── JamalEA.mq5
+│   └── docs/
+│       └── MT5_INSTALLATION.md
+├── python/                 # Python baseline application
+│   ├── src/jamal/
+│   ├── tests/
+│   ├── config/
+│   ├── docs/
+│   ├── run_demo.bat
+│   ├── pyproject.toml
+│   └── requirements.txt
 ├── .github/
-├── run_demo.bat
-├── pyproject.toml
-├── requirements.txt
 ├── README.md
 ├── AGENDA.md
 ├── CLOUD_TEMPLATE.md
@@ -168,12 +174,12 @@ TRADING-BOT-MY/
 
 ## Docs
 
-- [Installation (Python baseline)](docs/INSTALLATION.md)
-- [MT5 installation and usage](docs/MT5_INSTALLATION.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Strategy specification](docs/STRATEGY_SPEC.md)
-- [Risk policy](docs/RISK_POLICY.md)
-- [Testing checklist](docs/TESTING.md)
+- [Installation (Python baseline)](python/docs/INSTALLATION.md)
+- [MT5 installation and usage](mt5/docs/MT5_INSTALLATION.md)
+- [Architecture](python/docs/ARCHITECTURE.md)
+- [Strategy specification](python/docs/STRATEGY_SPEC.md)
+- [Risk policy](python/docs/RISK_POLICY.md)
+- [Testing checklist](python/docs/TESTING.md)
 - [Project agenda](AGENDA.md)
 - [Cloud/provider planning template](CLOUD_TEMPLATE.md)
 
