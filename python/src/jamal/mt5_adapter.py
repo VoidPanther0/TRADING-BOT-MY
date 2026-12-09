@@ -33,9 +33,14 @@ class MT5Adapter:
 
     def rates(self, symbol, timeframe_name, count):
         import pandas as pd
-        tf = getattr(self.mt5, "TIMEFRAME_" + timeframe_name.upper(), None)
+        timeframe_name = str(timeframe_name).upper()
+        if timeframe_name not in {"M1", "M5", "M15"}:
+            raise ValueError(
+                f"Unsupported timeframe '{timeframe_name}'. Allowed values: M1, M5, M15."
+            )
+        tf = getattr(self.mt5, "TIMEFRAME_" + timeframe_name, None)
         if tf is None:
-            raise ValueError(f"Unsupported timeframe: {timeframe_name}")
+            raise ValueError(f"MT5 does not expose timeframe: {timeframe_name}")
         raw = self.mt5.copy_rates_from_pos(symbol, tf, 0, count)
         if raw is None or len(raw) < count//2:
             raise RuntimeError(f"Insufficient rates for {symbol}: {self.mt5.last_error()}")
