@@ -3,7 +3,7 @@
 This is a transparent example strategy for software testing. It is not a proven profitable strategy.
 
 ## Defaults
-- Timeframe: M15
+- Timeframes: M1, M5 and M15 only (default M15)
 - Fast/slow EMA: 20 / 50
 - RSI and ATR periods: 14
 - Long RSI confirmation: 52 to 68
