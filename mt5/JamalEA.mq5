@@ -202,7 +202,8 @@ int OnInit()
 
    if(InpFastEMA <= 0 || InpSlowEMA <= InpFastEMA ||
       InpRSIPeriod <= 0 || InpATRPeriod <= 0 ||
-      InpRiskPercent <= 0.0 || InpDailyLossLimitPct <= 0.0 ||
+      InpRiskPercent <= 0.0 || InpRiskPercent > 1.0 ||
+      InpDailyLossLimitPct <= 0.0 || InpDailyLossLimitPct > 5.0 ||
       InpMaxOpenPositions <= 0 || InpATRStopMultiplier <= 0.0 ||
       InpRewardRiskRatio <= 0.0 || InpMaxLots <= 0.0 ||
       InpMaxSpreadPoints <= 0.0 || InpDeviationPoints < 0 ||
