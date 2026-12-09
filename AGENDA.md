@@ -1,127 +1,95 @@
 # Jamal Project Agenda
 
-**Project:** Jamal Trading Bot  
-**Current stage:** Phase 1, product definition and foundation  
-**Execution status:** No trading engine has been implemented yet.
+**Current release:** v1.0 native MT5 Expert Advisor  
+**Active platform:** MetaTrader 5 desktop  
+**Implementation language:** MQL5  
+**Active development branch:** main  
+**Python:** Future separate implementation only; not part of the current MT5 EA.
 
-## 1. Project objective
+## Platform decision
 
-Create a configurable algorithmic trading system with MetaTrader 5 as the primary trading platform and a Python integration path. The system must prioritize controlled execution, measurable risk, testability, and transparent logs over claims of high returns.
+- [x] v1 runs natively inside MetaTrader 5 as an Expert Advisor.
+- [x] MQL5 is the current implementation language.
+- [x] No Python runtime is required for v1.
+- [ ] A separate Python version may be planned after the MT5 version is validated.
+- [x] Current source of truth is the main branch.
 
-## 2. Scope decisions
+## Current v1 scope
 
-### Platforms
+- Native MT5 EA attached to a chart.
+- EMA crossover with RSI confirmation.
+- ATR-based stop loss and take profit.
+- Risk-based volume calculation.
+- Demo-account-only execution guard.
+- Execution disabled by default until the user explicitly enables the EA input.
+- Spread, open-position and daily equity-loss guards.
+- On-chart status panel.
+- Broker-specific settings verified through MT5 demo testing.
 
-- **Primary:** MetaTrader 5 Expert Advisor using MQL5.
-- **Additional:** Python integration for research, automation, monitoring, and optional MT5 execution through the MT5 terminal.
-- Avoid two independent engines issuing orders to the same account without an explicit coordination layer.
-
-### Initial instruments
+## Initial instruments
 
 - EURUSD
 - XAUUSD
 - US30
 - XAGUSD
 
-### Later candidates
+Future candidates: GBPUSD and USDJPY.
 
-- GBPUSD
-- USDJPY
+Broker symbol names can contain suffixes or prefixes. Verify exact names, contract specifications, tick values, volume steps, stop levels and trading sessions in the target MT5 terminal. The v1 EA runs on the chart symbol; attach it to each symbol/timeframe separately.
 
-Instrument names, contract sizes, tick values, trading sessions, and minimum volumes must be read from or verified against the broker. The configured symbol may need a broker-specific suffix or prefix.
+## Release phases
 
-### AI integration
+### v1.0: Native MT5 baseline
+- [x] Native MQL5 EA source added.
+- [x] Demo-only account check.
+- [x] Explicit demo execution opt-in.
+- [x] EMA/RSI/ATR example strategy.
+- [x] Risk sizing, spread and position guards.
+- [x] Daily equity-loss guard.
+- [x] On-chart status panel.
+- [ ] Compile in MetaEditor and resolve any broker/build-specific issues.
+- [ ] Test signal-only mode in Strategy Tester.
+- [ ] Verify demo orders, SL and TP with the chosen broker.
 
-Potential providers include NVIDIA NIM, OpenRouter, OpenAI, and DeepSeek. Provider availability, free tiers, rate limits, and pricing can change.
+### v1.1: Strategy validation
+- Historical tests with realistic spread, commission and slippage.
+- Out-of-sample and walk-forward validation.
+- Record trade count, expectancy, profit factor, max drawdown and exposure.
+- No profitability claims based only on a short backtest.
 
-AI is an optional analysis component. Strategy rules, order validation, and risk enforcement must remain deterministic and work without an AI provider.
+### v1.2: Monitoring and trade management
+- Multi-symbol monitoring.
+- Improved trade lifecycle management.
+- Alerts and reporting.
+- Restart and connection recovery tests.
 
-## 3. Phase plan
+### v1.3: Optional AI analysis
+- Provider-neutral AI adapter planning.
+- AI can explain or summarize signals only.
+- AI cannot bypass risk checks or directly authorize trades.
+- Check current provider APIs, pricing and limits before implementation.
 
-### Phase 1: Documentation and product foundation
+### Future separate Python version
+- Python implementation may be built later as a separate application.
+- It must not be required to run the MQL5 EA.
+- Avoid two independent engines trading the same account simultaneously without explicit coordination.
 
-- [x] Choose project name: Jamal.
-- [x] Record initial platform direction.
-- [x] Record initial and future instrument candidates.
-- [x] Define optional, provider-agnostic AI integration.
-- [x] Draft public repository documentation and usage terms.
-- [ ] Approve strategy requirements.
-- [ ] Approve risk policy.
-- [ ] Decide supported broker and account types.
-- [ ] Decide whether the first release is MT5-only or includes Python execution.
+## Non-negotiable safety rules
 
-**Exit criteria:** Requirements, risk limits, supported environments, and license terms are approved. No live-trading code is required for this phase.
+- Never promise a guaranteed return or win rate.
+- Keep demo-only execution in the current release.
+- Do not add martingale, grid or averaging-down behavior by default.
+- Never commit broker passwords, API keys or account credentials.
+- Do not let AI override deterministic risk controls.
+- Verify all broker-specific execution assumptions on demo.
+- A successful compile is not proof of profitability or operational safety.
 
-### Phase 2: Architecture and technical design
+## Release acceptance checklist
 
-- Define modules and interfaces.
-- Define market-data and broker adapters.
-- Define strategy signal format.
-- Define risk checks and order lifecycle.
-- Define configuration schema and secret handling.
-- Define logging, monitoring, and emergency stop behavior.
-
-**Exit criteria:** Architecture and interface specifications reviewed before implementation.
-
-### Phase 3: Core engine
-
-- Implement market-data access.
-- Implement deterministic strategy modules.
-- Implement position sizing and pre-trade risk checks.
-- Implement order execution and position management.
-- Add structured logs and failure handling.
-
-**Exit criteria:** Unit and integration tests pass in a controlled test environment.
-
-### Phase 4: Research and validation
-
-- Build or select a reproducible backtesting process.
-- Use realistic spread, commission, swap, slippage, and execution assumptions.
-- Separate in-sample and out-of-sample data.
-- Perform walk-forward validation.
-- Test multiple market regimes and parameter sensitivity.
-- Record drawdown, expectancy, profit factor, exposure, and trade count.
-
-**Exit criteria:** Results are reproducible and documented. A high historical return alone is not sufficient.
-
-### Phase 5: Demo forward testing
-
-- Run on a demo account.
-- Monitor order rejections, disconnects, latency, and differences from backtest assumptions.
-- Test restart recovery and kill switch.
-- Review logs and risk-limit enforcement.
-
-**Exit criteria:** Extended demo operation meets pre-agreed reliability and risk criteria.
-
-### Phase 6: Release readiness
-
-- Review code and dependency security.
-- Review license and documentation.
-- Provide safe example configuration.
-- Keep live mode disabled by default.
-- Publish release notes and known limitations.
-
-**Exit criteria:** Release is explicitly approved. Live trading is never enabled automatically by an update.
-
-## 4. Decisions still required
-
-1. Which broker and account type will be supported first?
-2. Which strategy or strategy family is intended? Do not code a strategy before its rules are written down.
-3. Which chart timeframes and trading sessions are in scope?
-4. What are the maximum risk per trade, daily loss, total drawdown, and open exposure?
-5. Should the first executable release be an MT5 EA, a Python application, or an MT5 EA with Python research tools?
-6. Should public users be allowed to use the software only personally, or also commercially under a separate permission?
-
-## 5. Definition of done
-
-A phase is complete only when its stated deliverables exist, tests or review evidence are available where applicable, and unresolved risks are recorded. A feature is not complete merely because code was generated.
-
-## 6. Project rules
-
-- Never claim guaranteed returns or a guaranteed win rate.
-- Never use live credentials in source control, screenshots, logs, or issue reports.
-- Never enable live trading by default.
-- Never let AI bypass risk controls.
-- Keep strategy and risk rules reviewable.
-- Document broker-specific assumptions.
-- Prefer small, testable changes over a large unverified implementation.
+- [ ] MetaEditor compiles the EA without errors.
+- [ ] Signal-only mode behaves as documented.
+- [ ] EA rejects a non-demo account.
+- [ ] Demo execution remains disabled unless explicitly opted in.
+- [ ] Volume sizing and stop distances are checked against broker contract data.
+- [ ] Daily loss and position limits block new trades correctly.
+- [ ] Demo forward testing completed and results documented.
