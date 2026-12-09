@@ -193,11 +193,23 @@ void UpdatePanel(string signal, string riskStatus)
 
 int OnInit()
 {
+   // Jamal v1 supports only M1, M5 and M15 chart periods.
+   if(_Period != PERIOD_M1 && _Period != PERIOD_M5 && _Period != PERIOD_M15)
+   {
+      Print("Jamal: unsupported timeframe. Use M1, M5 or M15 only.");
+      return INIT_PARAMETERS_INCORRECT;
+   }
+
    if(InpFastEMA <= 0 || InpSlowEMA <= InpFastEMA ||
       InpRSIPeriod <= 0 || InpATRPeriod <= 0 ||
       InpRiskPercent <= 0.0 || InpDailyLossLimitPct <= 0.0 ||
       InpMaxOpenPositions <= 0 || InpATRStopMultiplier <= 0.0 ||
-      InpRewardRiskRatio <= 0.0 || InpMaxLots <= 0.0)
+      InpRewardRiskRatio <= 0.0 || InpMaxLots <= 0.0 ||
+      InpMaxSpreadPoints <= 0.0 || InpDeviationPoints < 0 ||
+      InpLongRSIMin < 0.0 || InpLongRSIMax > 100.0 ||
+      InpLongRSIMin > InpLongRSIMax ||
+      InpShortRSIMin < 0.0 || InpShortRSIMax > 100.0 ||
+      InpShortRSIMin > InpShortRSIMax)
    {
       Print("Jamal: invalid input parameters.");
       return INIT_PARAMETERS_INCORRECT;
@@ -219,7 +231,7 @@ int OnInit()
    trade.SetDeviationInPoints(InpDeviationPoints);
    trade.SetTypeFillingBySymbol(_Symbol);
 
-   statusText = IsDemoAccount() ? "Ready on demo account" : "Trading blocked: demo account required";
+   statusText = IsDemoAccount() ? "Ready on demo account (M1/M5/M15)" : "Trading blocked: demo account required";
    UpdatePanel("Waiting for a closed-candle signal", "Monitoring");
    return INIT_SUCCEEDED;
 }
