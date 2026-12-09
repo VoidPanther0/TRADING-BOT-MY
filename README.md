@@ -1,6 +1,9 @@
 # Jamal Trading Bot
 
-**Jamal v1 is a native MetaTrader 5 Expert Advisor written in MQL5.** It runs inside the MT5 terminal. Python is not required for the current version and will be considered as a separate future implementation.
+**Jamal v1 is a demo-first automated trading project for MetaTrader 5.** It ships two implementations that share the same example strategy and risk rules:
+
+- **Native MT5 Expert Advisor** (`mt5/JamalEA.mq5`, MQL5) that runs inside the MT5 terminal. Python is not required for the EA.
+- **Python 3.11 application baseline** (`src/jamal`) for Windows with a locally installed MT5 terminal, including YAML config, logging and unit tests.
 
 > **Risk warning:** Automated trading can lose money quickly. Jamal is experimental software for testing. It does not promise profits, a win rate, or capital protection. Use a demo account only.
 
@@ -8,15 +11,17 @@
 
 | Component | v1 status |
 |---|---|
-| MetaTrader 5 Expert Advisor | **Current implementation** |
-| Language | MQL5 |
+| MetaTrader 5 Expert Advisor | **Native MQL5 implementation** (`mt5/JamalEA.mq5`) |
+| Language | MQL5 for the EA; Python 3.11 for the application baseline |
 | Runs inside | MetaTrader 5 desktop terminal |
-| Python integration | Future version, not required now |
+| Python integration | Optional separate baseline; not required by the EA |
 | Broker connection | Managed by the MT5 terminal |
-| Default execution | Signals/status only; order execution disabled by default |
-| Live-account trading | Blocked by the EA |
+| Default execution | Dry-run/signals only; order execution disabled by default |
+| Live-account trading | Blocked by both implementations |
 
 ## What is included
+
+### MT5 Expert Advisor
 
 - Native `mt5/JamalEA.mq5` Expert Advisor.
 - EMA fast/slow crossover with RSI confirmation.
@@ -26,9 +31,27 @@
 - Daily equity-loss guard.
 - On-chart status panel with account mode, signal state and risk status.
 - Demo-account-only execution, requiring an explicit EA input opt-in.
-- No external Python runtime, API key, cloud service or AI provider required.
 
-## Install
+### Python baseline
+
+- Windows + locally installed MT5 terminal connection.
+- Demo-account verification. Non-demo accounts are rejected.
+- Dry-run by default; demo orders require both CLI and config opt-in.
+- EMA(20/50) crossover + RSI(14) filter + ATR(14) stop/target example.
+- Risk-based lot estimate using broker tick specifications.
+- Spread, max-position and daily equity-loss guards.
+- Configurable symbols: EURUSD, XAUUSD, US30, XAGUSD.
+- YAML config, local logs, unit tests and Windows GitHub Actions workflow.
+
+No external Python runtime, API key, cloud service or AI provider is required for the MT5 EA.
+
+## Requirements
+
+- Windows 10/11, Python 3.11 64-bit (only for the Python baseline).
+- MetaTrader 5 desktop terminal installed and logged into a **demo account**.
+- Broker symbols enabled in Market Watch.
+
+## Install: MT5 Expert Advisor
 
 1. Install MetaTrader 5 from your broker.
 2. Open MT5 and sign in to a **demo account**.
@@ -40,13 +63,44 @@
 
 See [MT5 installation and usage](docs/MT5_INSTALLATION.md) for the full setup and input explanations.
 
+## Install: Python baseline
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+Copy-Item config\config.example.yaml config\config.yaml
+$env:PYTHONPATH="src"
+```
+
+Edit `config/config.yaml` with your broker's exact symbol names and optional terminal path.
+
+### First run: read-only scan
+
+```powershell
+python -m jamal --config config/config.yaml --dry-run --once
+```
+
+### Demo execution: Python baseline
+
+Only after reviewing all risk settings, set `trading.demo_execution_enabled: true` in your private config, then run:
+
+```powershell
+python -m jamal --config config/config.yaml --demo --once
+```
+
+For continuous demo scanning, remove `--once`. Stop with Ctrl+C. The bot rejects non-demo accounts. **Live trading is not implemented.**
+
 ## Initial strategy defaults
+
+Example parameters shared by both implementations:
 
 - Fast EMA: 20
 - Slow EMA: 50
 - RSI: 14
 - ATR: 14
-- Timeframe: the chart timeframe where the EA is attached
+- Timeframe: the chart timeframe where the EA is attached (EA); configured timeframe (Python)
 - Stop distance: 2 × ATR, adjusted if broker stop-level minimum requires more distance
 - Take profit: 1.5 × stop distance
 - Risk per trade: 0.25% of equity
@@ -58,30 +112,38 @@ These are example settings, not optimized or proven profitable. Broker symbols, 
 
 ## Demo execution safety
 
-The EA refuses to place orders unless all of these are true:
+Both implementations refuse to place orders unless all of these are true:
 
 1. The connected MT5 account is a demo account.
-2. The EA input `InpEnableDemoOrders` is explicitly set to `true`.
+2. Execution is explicitly enabled: `InpEnableDemoOrders=true` for the EA, or `--demo` plus `trading.demo_execution_enabled: true` for the Python baseline.
 3. The daily loss guard, spread filter, position limit and sizing checks pass.
 
-Keep the input false until you have inspected the chart signals and tested the EA in Strategy Tester. The EA does not provide a live-trading mode.
+Keep execution disabled until you have inspected the chart signals and tested on demo. Neither implementation provides a live-trading mode.
+
+## Tests
+
+```powershell
+$env:PYTHONPATH="src"
+python -m unittest discover -s tests -v
+```
 
 ## Current limitations
 
 - No historical performance claim or validated profitable strategy.
 - No built-in cloud dashboard, AI provider, remote control or notifications.
 - No automatic multi-symbol scanner from one chart; attach an instance to each chart.
-- No Python code is part of the active v1 implementation.
 - Broker-specific execution and symbol behavior still require demo verification.
 - Unit tests or successful compilation do not prove profitability or execution reliability.
+- MT5 Python integration is Windows-specific and requires a local terminal.
+- The daily risk-state JSON is local and not tamper-proof.
 
 ## Roadmap
 
-1. **v1.0:** Native MT5 EA, demo-only order guard, strategy, risk controls and on-chart status.
-2. **v1.1:** Backtesting reports and parameter validation.
-3. **v1.2:** Multi-symbol monitoring, improved trade management and alerts.
-4. **v1.3:** Optional AI analysis that cannot override deterministic risk controls.
-5. **Future separate project:** Python version for users who prefer a Python workflow. It will not be a dependency of the MT5 EA.
+1. **v1.0:** Native MT5 EA and Python demo-first baseline, demo-only guards, example strategy, risk controls, logs, tests and status panel.
+2. **v1.1:** Backtesting and reporting: historical data import with realistic spread, commission, swap and slippage; parameter validation; out-of-sample and walk-forward testing.
+3. **v1.2:** Monitoring and trade management: multi-symbol monitoring, local dashboard, notifications, alerts, restart and connection recovery tests.
+4. **v1.3:** Optional AI analysis via provider-neutral adapters (for example NVIDIA NIM, OpenRouter, OpenAI, DeepSeek). AI may explain or summarize signals only and cannot override deterministic risk controls.
+5. **v1.4:** Packaging and operations: installer, VPS guide, health monitoring, release automation and operational security review.
 
 ## Repository structure
 
@@ -89,13 +151,31 @@ Keep the input false until you have inspected the chart signals and tested the E
 TRADING-BOT-MY/
 ├── mt5/
 │   └── JamalEA.mq5
+├── src/
+│   └── jamal/              # Python baseline
+├── tests/
+├── config/
 ├── docs/
-│   └── MT5_INSTALLATION.md
+├── .github/
+├── run_demo.bat
+├── pyproject.toml
+├── requirements.txt
 ├── README.md
 ├── AGENDA.md
 ├── CLOUD_TEMPLATE.md
 └── LICENSE
 ```
+
+## Docs
+
+- [Installation (Python baseline)](docs/INSTALLATION.md)
+- [MT5 installation and usage](docs/MT5_INSTALLATION.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Strategy specification](docs/STRATEGY_SPEC.md)
+- [Risk policy](docs/RISK_POLICY.md)
+- [Testing checklist](docs/TESTING.md)
+- [Project agenda](AGENDA.md)
+- [Cloud/provider planning template](CLOUD_TEMPLATE.md)
 
 ## License
 

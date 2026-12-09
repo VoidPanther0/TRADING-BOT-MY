@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+config/config.yaml
+logs/
+data/
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
