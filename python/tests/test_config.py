@@ -10,7 +10,11 @@ from jamal.config import ConfigError, load_config
 BASE_CONFIG = {
     "app": {"log_level": "INFO", "poll_seconds": 15},
     "mt5": {"terminal_path": "", "timeout_ms": 60000},
-    "trading": {"demo_execution_enabled": False},
+    "trading": {
+        "demo_execution_enabled": False, "magic_number": 260901,
+        "deviation_points": 20, "max_open_positions_total": 2,
+        "max_open_positions_per_symbol": 1,
+    },
     "symbols": ["EURUSD"],
     "strategy": {
         "timeframe": "M15", "bars_required": 250, "fast_ema": 20,
