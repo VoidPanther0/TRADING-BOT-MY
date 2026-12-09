@@ -52,12 +52,23 @@ def load_config(path):
         "risk_per_trade_percent", "max_daily_equity_loss_percent",
         "max_spread_points", "max_volume_lots"
     )
+    required_trading = (
+        "demo_execution_enabled", "magic_number", "deviation_points",
+        "max_open_positions_total", "max_open_positions_per_symbol"
+    )
+    required_runtime = ("state_file", "log_file")
     for key in required_strategy:
         if key not in s:
             raise ConfigError(f"Missing strategy setting: {key}")
     for key in required_risk:
         if key not in r:
             raise ConfigError(f"Missing risk setting: {key}")
+    for key in required_trading:
+        if key not in t:
+            raise ConfigError(f"Missing trading setting: {key}")
+    for key in required_runtime:
+        if not isinstance(cfg["runtime"].get(key), str) or not cfg["runtime"][key].strip():
+            raise ConfigError(f"runtime.{key} must be a non-empty path.")
 
     timeframe = str(s["timeframe"]).upper()
     if timeframe not in ALLOWED_TIMEFRAMES:
@@ -74,6 +85,14 @@ def load_config(path):
         daily_limit = float(r["max_daily_equity_loss_percent"])
         max_spread = float(r["max_spread_points"])
         max_volume = float(r["max_volume_lots"])
+        long_min, long_max = float(s["long_rsi_min"]), float(s["long_rsi_max"])
+        short_min, short_max = float(s["short_rsi_min"]), float(s["short_rsi_max"])
+        atr_multiplier = float(s["atr_stop_multiplier"])
+        reward_risk = float(s["reward_risk_ratio"])
+        poll_seconds = int(app.get("poll_seconds", 0))
+        max_positions = int(t["max_open_positions_total"])
+        max_positions_per_symbol = int(t["max_open_positions_per_symbol"])
+        deviation_points = int(t["deviation_points"])
     except (TypeError, ValueError) as exc:
         raise ConfigError("Strategy and risk numeric settings must be valid numbers.") from exc
 
@@ -87,10 +106,16 @@ def load_config(path):
         raise ConfigError("risk_per_trade_percent must be > 0 and <= 1.")
     if not 0 < daily_limit <= 5:
         raise ConfigError("max_daily_equity_loss_percent must be > 0 and <= 5.")
+    if not (0 <= long_min <= long_max <= 100 and 0 <= short_min <= short_max <= 100):
+        raise ConfigError("RSI confirmation ranges must be ordered values between 0 and 100.")
+    if atr_multiplier <= 0 or reward_risk <= 0:
+        raise ConfigError("ATR stop multiplier and reward/risk ratio must be positive.")
     if max_spread <= 0 or max_volume <= 0:
         raise ConfigError("max_spread_points and max_volume_lots must be positive.")
-    if int(app.get("poll_seconds", 0)) < 5:
+    if poll_seconds < 5:
         raise ConfigError("app.poll_seconds must be at least 5.")
+    if max_positions <= 0 or max_positions_per_symbol <= 0 or deviation_points < 0:
+        raise ConfigError("Position limits must be positive and deviation_points cannot be negative.")
     if not isinstance(t.get("demo_execution_enabled"), bool):
         raise ConfigError("trading.demo_execution_enabled must be true or false.")
 
