@@ -1,29 +1,97 @@
 from pathlib import Path
 import yaml
 
+ALLOWED_TIMEFRAMES = {"M1", "M5", "M15"}
+
+
 class ConfigError(ValueError):
     pass
+
+
+def _require_mapping(cfg, key):
+    value = cfg.get(key)
+    if not isinstance(value, dict):
+        raise ConfigError(f"{key} must be a YAML mapping.")
+    return value
+
 
 def load_config(path):
     p = Path(path)
     if not p.is_file():
-        raise ConfigError(f"Config not found: {p}. Copy config/config.example.yaml to config/config.yaml.")
+        raise ConfigError(
+            f"Config not found: {p}. Copy config/config.example.yaml to config/config.yaml."
+        )
+
     try:
         cfg = yaml.safe_load(p.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         raise ConfigError(f"Invalid YAML: {exc}") from exc
+
     if not isinstance(cfg, dict):
         raise ConfigError("Config root must be a mapping.")
+
     for key in ("app", "mt5", "trading", "symbols", "strategy", "risk", "runtime"):
         if key not in cfg:
             raise ConfigError(f"Missing config section: {key}")
+
+    for key in ("app", "mt5", "trading", "strategy", "risk", "runtime"):
+        _require_mapping(cfg, key)
+
     if not isinstance(cfg["symbols"], list) or not cfg["symbols"]:
         raise ConfigError("symbols must be a non-empty list.")
-    s, r = cfg["strategy"], cfg["risk"]
-    if s["fast_ema"] >= s["slow_ema"]:
-        raise ConfigError("fast_ema must be smaller than slow_ema.")
-    if not 0 < r["risk_per_trade_percent"] <= 1:
+    if any(not isinstance(symbol, str) or not symbol.strip() for symbol in cfg["symbols"]):
+        raise ConfigError("Every symbol must be a non-empty string.")
+
+    s, r, t, app = cfg["strategy"], cfg["risk"], cfg["trading"], cfg["app"]
+    required_strategy = (
+        "timeframe", "bars_required", "fast_ema", "slow_ema", "rsi_period",
+        "atr_period", "long_rsi_min", "long_rsi_max", "short_rsi_min",
+        "short_rsi_max", "atr_stop_multiplier", "reward_risk_ratio"
+    )
+    required_risk = (
+        "risk_per_trade_percent", "max_daily_equity_loss_percent",
+        "max_spread_points", "max_volume_lots"
+    )
+    for key in required_strategy:
+        if key not in s:
+            raise ConfigError(f"Missing strategy setting: {key}")
+    for key in required_risk:
+        if key not in r:
+            raise ConfigError(f"Missing risk setting: {key}")
+
+    timeframe = str(s["timeframe"]).upper()
+    if timeframe not in ALLOWED_TIMEFRAMES:
+        raise ConfigError(
+            f"Unsupported timeframe '{s['timeframe']}'. Allowed values: M1, M5, M15."
+        )
+    s["timeframe"] = timeframe
+
+    try:
+        fast_ema, slow_ema = int(s["fast_ema"]), int(s["slow_ema"])
+        rsi_period, atr_period = int(s["rsi_period"]), int(s["atr_period"])
+        bars_required = int(s["bars_required"])
+        risk_percent = float(r["risk_per_trade_percent"])
+        daily_limit = float(r["max_daily_equity_loss_percent"])
+        max_spread = float(r["max_spread_points"])
+        max_volume = float(r["max_volume_lots"])
+    except (TypeError, ValueError) as exc:
+        raise ConfigError("Strategy and risk numeric settings must be valid numbers.") from exc
+
+    if fast_ema <= 0 or slow_ema <= fast_ema:
+        raise ConfigError("fast_ema must be positive and smaller than slow_ema.")
+    if rsi_period <= 0 or atr_period <= 0:
+        raise ConfigError("RSI and ATR periods must be positive.")
+    if bars_required < max(slow_ema, rsi_period, atr_period) + 2:
+        raise ConfigError("bars_required is too small for the configured indicators.")
+    if not 0 < risk_percent <= 1:
         raise ConfigError("risk_per_trade_percent must be > 0 and <= 1.")
-    if not 0 < r["max_daily_equity_loss_percent"] <= 5:
+    if not 0 < daily_limit <= 5:
         raise ConfigError("max_daily_equity_loss_percent must be > 0 and <= 5.")
+    if max_spread <= 0 or max_volume <= 0:
+        raise ConfigError("max_spread_points and max_volume_lots must be positive.")
+    if int(app.get("poll_seconds", 0)) < 5:
+        raise ConfigError("app.poll_seconds must be at least 5.")
+    if not isinstance(t.get("demo_execution_enabled"), bool):
+        raise ConfigError("trading.demo_execution_enabled must be true or false.")
+
     return cfg
