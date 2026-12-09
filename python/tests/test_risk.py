@@ -10,7 +10,7 @@ class RiskTests(unittest.TestCase):
         self.assertAlmostEqual(v / 0.01, round(v / 0.01))
 
     def test_volume_cap_is_rounded_down_to_broker_step(self):
-        v = calculate_volume(10000, 1.0, 1.1, 1.0, 0.00001, 1.0,
+        v = calculate_volume(1000000, 1.0, 1.1, 1.0, 0.00001, 1.0,
                              0.01, 100, 0.01, 0.105)
         self.assertLessEqual(v, 0.105)
         self.assertAlmostEqual(v / 0.01, round(v / 0.01))
