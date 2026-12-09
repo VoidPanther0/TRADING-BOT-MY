@@ -145,8 +145,8 @@ bool ReadSignal(bool &buySignal, bool &sellSignal, datetime &barTime)
    buySignal = false;
    sellSignal = false;
 
-   MqlRates rates[3];
-   double fast[3], slow[3], rsi[3];
+   MqlRates rates[];
+   double fast[], slow[], rsi[];
 
    ArraySetAsSeries(rates, true);
    ArraySetAsSeries(fast, true);
@@ -261,6 +261,13 @@ void OnDeinit(const int reason)
 
 void OnTick()
 {
+   // Never manage or close positions from a live account.
+   if((ENUM_ACCOUNT_TRADE_MODE)AccountInfoInteger(ACCOUNT_TRADE_MODE) != ACCOUNT_TRADE_MODE_DEMO)
+      return;
+
+   if(_Symbol != "EURUSD" || _Period != PERIOD_M5)
+      return;
+
    ManageCashExits();
 
    if(!IsCorrectEnvironment())
