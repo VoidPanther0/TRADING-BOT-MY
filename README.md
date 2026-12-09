@@ -1,113 +1,106 @@
 # Jamal Trading Bot
 
-**Jamal** is a planned, configurable algorithmic trading project focused on MetaTrader 5 and Python. The repository is currently in its documentation and planning phase. No live-trading strategy or profitability claim is being made.
+**Jamal v1 is a native MetaTrader 5 Expert Advisor written in MQL5.** It runs inside the MT5 terminal. Python is not required for the current version and will be considered as a separate future implementation.
 
-> **Risk warning:** Automated trading can lose some or all of the capital allocated to it. Jamal is experimental software, not investment advice. Never connect an untested build to a live account.
+> **Risk warning:** Automated trading can lose money quickly. Jamal is experimental software for testing. It does not promise profits, a win rate, or capital protection. Use a demo account only.
 
-## Project status
+## Current platform
 
-- [x] Project identity and initial scope documented
-- [x] Initial instrument list defined
-- [ ] Requirements and strategy rules approved
-- [ ] Architecture and interfaces implemented
-- [ ] Historical backtesting and validation
-- [ ] Demo-account forward testing
-- [ ] Security and operational review
-- [ ] Optional live deployment, only after explicit user configuration
-
-See [AGENDA.md](AGENDA.md) for the work plan and [CLOUD_TEMPLATE.md](CLOUD_TEMPLATE.md) for configuration examples.
-
-## Goals
-
-1. Build a maintainable trading system with clear separation between strategy, execution, risk controls, data, and reporting.
-2. Support MetaTrader 5 as the primary execution environment.
-3. Provide a Python integration path for research, automation, and users who prefer Python.
-4. Make AI-assisted analysis optional. Core order and risk logic must not depend on an AI API being available.
-5. Make symbols, timeframes, risk limits, and provider settings configurable rather than hard-coded.
-6. Validate every strategy using realistic costs and out-of-sample testing before considering live use.
-
-## Initial instruments
-
-Broker symbol names can differ. Configure the exact names exposed by the connected broker.
-
-| Instrument | Initial status |
+| Component | v1 status |
 |---|---|
-| EURUSD | Planned initial instrument |
-| XAUUSD (Gold) | Planned initial instrument |
-| US30 | Planned initial instrument |
-| XAGUSD (Silver) | Planned initial instrument |
-| GBPUSD | Future candidate |
-| USDJPY | Future candidate |
+| MetaTrader 5 Expert Advisor | **Current implementation** |
+| Language | MQL5 |
+| Runs inside | MetaTrader 5 desktop terminal |
+| Python integration | Future version, not required now |
+| Broker connection | Managed by the MT5 terminal |
+| Default execution | Signals/status only; order execution disabled by default |
+| Live-account trading | Blocked by the EA |
 
-Do not assume every broker uses these exact ticker names or offers every instrument.
+## What is included
 
-## Planned platform options
+- Native `mt5/JamalEA.mq5` Expert Advisor.
+- EMA fast/slow crossover with RSI confirmation.
+- ATR-based stop loss and risk/reward take profit.
+- Risk-based lot sizing using broker symbol calculations.
+- Maximum spread and maximum open-position checks.
+- Daily equity-loss guard.
+- On-chart status panel with account mode, signal state and risk status.
+- Demo-account-only execution, requiring an explicit EA input opt-in.
+- No external Python runtime, API key, cloud service or AI provider required.
 
-### MetaTrader 5
+## Install
 
-The primary route is an MT5 Expert Advisor written in MQL5, with explicit controls for order placement, position management, and risk limits.
+1. Install MetaTrader 5 from your broker.
+2. Open MT5 and sign in to a **demo account**.
+3. In MT5, choose **File → Open Data Folder**.
+4. Open `MQL5/Experts` and copy `mt5/JamalEA.mq5` there.
+5. Open MetaEditor, open `JamalEA.mq5`, and press **F7** to compile.
+6. Return to MT5, refresh Navigator → Expert Advisors, and attach JamalEA to a chart.
+7. Keep `InpEnableDemoOrders=false` for signal-only testing first.
 
-### Python
+See [MT5 installation and usage](docs/MT5_INSTALLATION.md) for the full setup and input explanations.
 
-A Python integration can use the official MetaTrader 5 Python package to communicate with a locally installed MT5 terminal on supported Windows environments. Python is also suitable for research, data processing, backtesting, and monitoring.
+## Initial strategy defaults
 
-These are two interfaces to plan for, not a promise that two independent execution engines will be maintained. The architecture should avoid conflicting orders from multiple engines.
+- Fast EMA: 20
+- Slow EMA: 50
+- RSI: 14
+- ATR: 14
+- Timeframe: the chart timeframe where the EA is attached
+- Stop distance: 2 × ATR, adjusted if broker stop-level minimum requires more distance
+- Take profit: 1.5 × stop distance
+- Risk per trade: 0.25% of equity
+- Daily equity loss limit: 1%
+- Maximum Jamal positions: 2
+- Maximum spread: 50 points
 
-## Optional AI providers
+These are example settings, not optimized or proven profitable. Broker symbols, contract sizes, tick values, stop levels, volume steps and execution policies differ. Attach the EA separately to each instrument/timeframe you want it to monitor. Check broker-specific symbol names such as suffixes.
 
-The design may support provider adapters for services such as NVIDIA NIM, OpenRouter, OpenAI, and DeepSeek, depending on their current API availability, pricing, and terms.
+## Demo execution safety
 
-- AI must be optional and replaceable.
-- API keys must remain private and must never be committed.
-- AI output must not bypass deterministic risk checks.
-- An AI response must never directly authorize an order without strategy validation and risk validation.
-- The bot must fail safely when a provider is unavailable, rate-limited, or returns invalid output.
+The EA refuses to place orders unless all of these are true:
 
-## Non-negotiable safety principles
+1. The connected MT5 account is a demo account.
+2. The EA input `InpEnableDemoOrders` is explicitly set to `true`.
+3. The daily loss guard, spread filter, position limit and sizing checks pass.
 
-- Demo mode by default.
-- Live trading disabled unless explicitly enabled by the operator.
-- Maximum risk per trade, maximum daily loss, maximum drawdown, and maximum open exposure must be configurable.
-- Include spread, commission, swap, slippage, and execution failures in testing.
-- Provide a kill switch and a way to close or disable automated activity.
-- Log decisions, signals, orders, errors, and configuration changes without logging secrets.
-- No martingale, grid, or averaging-down behavior unless separately specified, tested, and explicitly enabled.
+Keep the input false until you have inspected the chart signals and tested the EA in Strategy Tester. The EA does not provide a live-trading mode.
 
-## Development approach
+## Current limitations
 
-1. Define requirements and risk policy.
-2. Design interfaces and configuration.
-3. Implement market-data and execution adapters.
-4. Build deterministic strategy and risk modules.
-5. Add historical backtesting.
-6. Run out-of-sample and walk-forward validation.
-7. Run extended demo forward tests.
-8. Review security, failure handling, and operational readiness.
+- No historical performance claim or validated profitable strategy.
+- No built-in cloud dashboard, AI provider, remote control or notifications.
+- No automatic multi-symbol scanner from one chart; attach an instance to each chart.
+- No Python code is part of the active v1 implementation.
+- Broker-specific execution and symbol behavior still require demo verification.
+- Unit tests or successful compilation do not prove profitability or execution reliability.
 
-## Repository structure (planned)
+## Roadmap
+
+1. **v1.0:** Native MT5 EA, demo-only order guard, strategy, risk controls and on-chart status.
+2. **v1.1:** Backtesting reports and parameter validation.
+3. **v1.2:** Multi-symbol monitoring, improved trade management and alerts.
+4. **v1.3:** Optional AI analysis that cannot override deterministic risk controls.
+5. **Future separate project:** Python version for users who prefer a Python workflow. It will not be a dependency of the MT5 EA.
+
+## Repository structure
 
 ```text
-JAMAL/
+TRADING-BOT-MY/
+├── mt5/
+│   └── JamalEA.mq5
+├── docs/
+│   └── MT5_INSTALLATION.md
 ├── README.md
 ├── AGENDA.md
 ├── CLOUD_TEMPLATE.md
-├── LICENSE
-├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── STRATEGY_SPEC.md
-│   └── RISK_POLICY.md
-├── mt5/
-├── python/
-├── config/
-└── tests/
+└── LICENSE
 ```
 
-Directories and implementation files will be added when their requirements are agreed. Avoid generating placeholder code that is not usable.
+## License
 
-## License and usage
-
-This repository is published under the custom terms in [LICENSE](LICENSE). It is source-available, not an OSI-approved open-source project. Read the license before copying, modifying, redistributing, or using the software commercially.
+See [LICENSE](LICENSE). It is a custom source-available draft, not an OSI-approved open-source license. Public visibility does not automatically grant permission to redistribute or sell the code. Obtain legal review before commercial distribution.
 
 ## Disclaimer
 
-Jamal is provided for software development, research, and testing. It does not provide financial, investment, or trading advice. Past performance does not guarantee future results. The project authors make no promise of profit, win rate, or capital preservation. You are responsible for broker compliance, local laws, account settings, and every trade executed through your account.
+Jamal is software for development, research and testing, not financial or investment advice. You are responsible for testing, configuration, broker compliance and all trading decisions. Past performance does not guarantee future results.
