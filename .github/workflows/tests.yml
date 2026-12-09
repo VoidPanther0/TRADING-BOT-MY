@@ -2,7 +2,7 @@ name: Python tests
 
 on:
   push:
-    branches: ["main", "jamal-v1.0-build"]
+    branches: ["main"]
   pull_request:
     branches: ["main"]
 
