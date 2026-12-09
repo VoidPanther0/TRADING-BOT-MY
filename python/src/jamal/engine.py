@@ -126,10 +126,10 @@ class JamalEngine:
 
     def run(self, once=False):
         account = self.adapter.connect()
-        baseline = self.daily_start(account)
-        self.log.info("Connected DEMO account %s on %s; balance %.2f equity %.2f",
-                      account.login, account.server, account.balance, account.equity)
         try:
+            baseline = self.daily_start(account)
+            self.log.info("Connected DEMO account %s on %s; balance %.2f equity %.2f",
+                          account.login, account.server, account.balance, account.equity)
             while True:
                 current = self.adapter.mt5.account_info()
                 if current is not None and not daily_loss_exceeded(
